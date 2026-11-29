@@ -90,8 +90,14 @@ bool check_sim_finish(ModelConfig config, std::array<double, 4> residuals)
 {
     bool uz = residuals[0] < config.u_tol;
     bool ur = residuals[1] < config.u_tol;
-    bool p = residuals[2] < config.p_to;
+    bool p = residuals[2] < config.p_tol;
     bool nut = residuals[3] < config.nut_tol;
+
+    std::cout << "uz " << residuals[0] << " is true " << uz << std::endl;
+    std::cout << "ur " << residuals[1] << " is true " << ur << std::endl;
+    std::cout << "p " << residuals[2] << " is true " << p << std::endl;
+    std::cout << "nut " << residuals[3] << " is true " << nut << std::endl;
+
 
     return uz && ur && p && nut;
 }
@@ -142,7 +148,7 @@ Grid::Grid(ModelConfig config) :
     CalculusResidual residual_calculator(config_);
 
 
-    for (std::size_t p = 1; p < 10000; ++p)
+    for (std::size_t p = 1; p < 1000; ++p)
     {
     	std::cerr << p <<  "step " << std::endl;
         for (std::size_t i = 1; i < grid_.size() - 1; ++i)

@@ -25,9 +25,13 @@ struct ModelConfig
 
     // Параметры релаксации для подсчета давления
     double alpha_p = 0.3;
-    double alpha_u = 0.7;
+    double alpha_u = 0.5;
 
-	double alpha_sa = 0.7;
+	double alpha_sa = 0.5;
+
+    double u_tol = 1e-4;
+    double p_tol = 1e-4;
+    double nut_tol = 1e-4;
 
 
     ModelConfig(double speed, double radius, double density) :
