@@ -36,6 +36,19 @@ public:
         SpeedResults speed_results{};
     };
 
+    class CalculusResidual
+    {
+    public:
+        CalculusResidual(ModelConfig config) : m_config(config) {};
+
+        // u_z, u_r, p, nut
+        std::array<double, 4> get_residuals(std::vector<std::vector<Cell>> calculated_grid);
+
+
+    private:
+        ModelConfig m_config;
+    };
+
     Grid(ModelConfig config);
 
     // Проходит по всем ячейкам и обновляет параметры SA считаемые по формулам.

@@ -21,6 +21,8 @@ public:
     void run();
     ProgramOutput get_results();
 
+    double get_Cd();
+
 
 private:
     ModelConfig config_;

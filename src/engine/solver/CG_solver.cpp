@@ -36,10 +36,10 @@ bool CGSolver::solveLS(const SparseMatrix& A, const std::vector<double>& b, std:
     std::vector<double> r(b.size());
     {
         std::vector<double> Ax = util::multiply_sparse(A, x);
-        for(int i = 0; i < b.size(); i ++) 
+        for(int i = 0; i < b.size(); i ++)
             r[i] = b[i] - Ax[i];
     }
-    
+
     PriCondLC0 M;
     M.build(A);
     std::vector<double> z;
@@ -52,10 +52,10 @@ bool CGSolver::solveLS(const SparseMatrix& A, const std::vector<double>& b, std:
 
 
     double r0_norm = util::multiply_vector(r, r);
-    if(std::abs(r0_norm) < std::numeric_limits<double>::epsilon())
+    if(r0_norm == 0.0)
         return true;
     double r0_norm_sqrt = std::sqrt(r0_norm);
-    
+
     for(int k = 0; k < maxIterCount; k++) {
         std::vector<double> Ap = util::multiply_sparse(A, p);
         pAp =  util::multiply_vector(p, Ap);
@@ -66,7 +66,7 @@ bool CGSolver::solveLS(const SparseMatrix& A, const std::vector<double>& b, std:
             x[i] = x[i] + alph * p[i];
             r[i] = r[i] - alph * Ap[i];
         }
-    
+
         //проверка сходимости
         if(std::sqrt(util::multiply_vector(r, r)) < r0_norm_sqrt * resTol)
             return true;
