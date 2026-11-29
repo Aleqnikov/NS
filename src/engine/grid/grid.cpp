@@ -148,7 +148,7 @@ Grid::Grid(ModelConfig config) :
     CalculusResidual residual_calculator(config_);
 
 
-    for (std::size_t p = 1; p < 1000; ++p)
+    for (std::size_t p = 1; p < 2000; ++p)
     {
     	std::cerr << p <<  "step " << std::endl;
         for (std::size_t i = 1; i < grid_.size() - 1; ++i)

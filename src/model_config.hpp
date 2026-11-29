@@ -29,9 +29,9 @@ struct ModelConfig
 
 	double alpha_sa = 0.5;
 
-    double u_tol = 1e-4;
+    double u_tol = 1e-3;
     double p_tol = 1e-4;
-    double nut_tol = 1e-4;
+    double nut_tol = 1e-3;
 
 
     ModelConfig(double speed, double radius, double density) :
