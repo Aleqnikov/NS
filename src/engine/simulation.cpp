@@ -5,6 +5,7 @@
 #include <iostream>
 #include <iomanip>
 #include "util/vtk_writer.hpp"
+#include "util/clock/execution_timer.hpp"
 
 Simulation::Simulation(const ModelConfig& config) 
 : m_config(config), m_grid(m_config) 
@@ -13,6 +14,9 @@ Simulation::Simulation(const ModelConfig& config)
 }
 
 void Simulation::simulate() {
+    ExecutionTimer timer;
+    timer.start();
+
     RollingMaxError rolling_residuals;
     for (std::size_t p = 1; p < 2000; ++p)
     {
@@ -47,7 +51,8 @@ void Simulation::simulate() {
 
         if (check_sim_finish(m_config, rolling_iter_res))
         {
-            std::cout << "FINISH" << std::endl;
+            timer.end();
+            std::cout << "FINISH. Calculation time: " << timer.diff() / 1000 << "s" << std::endl;
             std::cout << " iteration " << p << std::endl;
             break;
         }
