@@ -52,8 +52,8 @@ private:
 };
 
 
-    // u_z, u_r, p, nut
-std::array<double, 4> Grid::CalculusResidual::get_residuals(std::vector<std::vector<Cell>> calculated_grid)
+// u_z, u_r, p, nut
+std::array<double, 4> Grid::get_residuals(std::vector<std::vector<Cell>> calculated_grid)
 {
     double max_delta_ur = std::numeric_limits<double>::min();
     double max_delta_uz = std::numeric_limits<double>::min();
@@ -77,10 +77,10 @@ std::array<double, 4> Grid::CalculusResidual::get_residuals(std::vector<std::vec
 
     std::array<double, 4> res;
 
-    res[0] = max_delta_uz / m_config.speed;
-    res[1] = max_delta_ur / m_config.speed;
-    res[2] = max_delta_p / (m_config.speed * m_config.speed);
-    res[3] = max_delta_nut / (std::max(m_config.nu, max_nut));
+    res[0] = max_delta_uz / config_.speed;
+    res[1] = max_delta_ur / config_.speed;
+    res[2] = max_delta_p / (config_.speed * config_.speed);
+    res[3] = max_delta_nut / (std::max(config_.nu, max_nut));
 
     return res;
 }
@@ -145,7 +145,6 @@ Grid::Grid(ModelConfig config) :
 
     RollingMaxError rolling_residuals;
 
-    CalculusResidual residual_calculator(config_);
 
 
     for (std::size_t p = 1; p < 2000; ++p)
@@ -184,7 +183,7 @@ Grid::Grid(ModelConfig config) :
     	this->update_sa_parameters();
     	this->update_boundary_cells();
 
-        std::array<double, 4> residuals = residual_calculator.get_residuals(grid_);
+        std::array<double, 4> residuals = get_residuals(grid_);
 
         std::array<double, 4> rolling_iter_res = rolling_residuals.add_and_get(residuals);
 

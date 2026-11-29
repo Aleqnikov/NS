@@ -36,18 +36,6 @@ public:
         SpeedResults speed_results{};
     };
 
-    class CalculusResidual
-    {
-    public:
-        CalculusResidual(ModelConfig config) : m_config(config) {};
-
-        // u_z, u_r, p, nut
-        std::array<double, 4> get_residuals(std::vector<std::vector<Cell>> calculated_grid);
-
-
-    private:
-        ModelConfig m_config;
-    };
 
     Grid(ModelConfig config);
 
@@ -60,6 +48,8 @@ public:
     void step_flows_update();
     void step_pressure_update();
 	void step_sa_update();
+    // u_z, u_r, p, nut
+    std::array<double, 4> get_residuals(std::vector<std::vector<Cell>> calculated_grid);
 
 
     std::pair<int, int> get_grid_dimensions();
@@ -70,7 +60,7 @@ private:
 
     int h_g, w_g;
 
-    ModelConfig config_;
+    const ModelConfig config_;
 
 
     void init_boundary_cond();
