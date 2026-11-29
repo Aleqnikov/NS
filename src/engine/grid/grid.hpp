@@ -48,8 +48,7 @@ public:
     void step_flows_update();
     void step_pressure_update();
 	void step_sa_update();
-    // u_z, u_r, p, nut
-    std::array<double, 4> get_residuals(std::vector<std::vector<Cell>> calculated_grid);
+    
 
 
     std::pair<int, int> get_grid_dimensions();
@@ -57,6 +56,20 @@ public:
     std::vector<std::vector<Cell>> grid_;
 
 private:
+
+    class RollingMaxError {
+    public:
+        std::array<double, 4> add_and_get(std::array<double, 4> residuals);
+
+    private:
+        std::vector<double> errors_uz = {};
+        std::vector<double> errors_ur = {};
+        std::vector<double> errors_p = {};
+        std::vector<double> errors_nut = {};
+    };
+
+
+
 
     int h_g, w_g;
 
