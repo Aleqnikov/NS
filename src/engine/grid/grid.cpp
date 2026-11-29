@@ -14,111 +14,24 @@
 namespace GU = grid_utils;
 
 
-class RollingMaxError
-{
-public:
-    std::array<double, 4> add_and_get(std::array<double, 4> residuals)
-    {
-
-
-        if (errors_uz.size() > 50)
-        {
-            errors_uz.erase(errors_uz.begin());
-            errors_ur.erase(errors_ur.begin());
-            errors_p.erase(errors_p.begin());
-            errors_nut.erase(errors_nut.begin());
-        }
-
-        errors_uz.push_back(residuals[0]);
-        errors_ur.push_back(residuals[1]);
-        errors_p.push_back(residuals[2]);
-        errors_nut.push_back(residuals[3]);
-
-        std::array<double, 4> res;
-        res[0] = *std::max_element(errors_uz.begin(), errors_uz.end());
-        res[1] = *std::max_element(errors_ur.begin(), errors_ur.end());
-        res[2] = *std::max_element(errors_p.begin(), errors_p.end());
-        res[3] = *std::max_element(errors_nut.begin(), errors_nut.end());
-
-
-        return res;
-    }
-
-private:
-    std::vector<double> errors_uz = {};
-    std::vector<double> errors_ur = {};
-    std::vector<double> errors_p = {};
-    std::vector<double> errors_nut = {};
-};
-
-
-    // u_z, u_r, p, nut
-std::array<double, 4> Grid::CalculusResidual::get_residuals(std::vector<std::vector<Cell>> calculated_grid)
-{
-    double max_delta_ur = std::numeric_limits<double>::min();
-    double max_delta_uz = std::numeric_limits<double>::min();
-    double max_delta_p = std::numeric_limits<double>::min();
-    double max_delta_nut = std::numeric_limits<double>::min();
-
-    double max_nut = std::numeric_limits<double>::min();
-
-    for (std::size_t i = 1; i < calculated_grid.size() - 1; ++i)
-    {
-        for (std::size_t j = 1; j < calculated_grid[i].size() - 1; ++j)
-        {
-            max_delta_uz = std::max(max_delta_uz,  std::fabs(calculated_grid[i][j].fields.u_z_P - calculated_grid[i][j].fields.u_z_prev));
-            max_delta_ur = std::max(max_delta_ur,  std::fabs(calculated_grid[i][j].fields.u_r_P - calculated_grid[i][j].fields.u_r_prev));
-            max_delta_p = std::max(max_delta_p,  std::fabs(calculated_grid[i][j].fields.p_P - calculated_grid[i][j].fields.p_prev));
-            max_delta_nut = std::max(max_delta_nut,  std::fabs(calculated_grid[i][j].fields.nut_P - calculated_grid[i][j].fields.nut_prev));
-
-            max_nut = std::max(max_nut, std::fabs(calculated_grid[i][j].fields.nut_P ));
-        }
-    }
-
-    std::array<double, 4> res;
-
-    res[0] = max_delta_uz / m_config.speed;
-    res[1] = max_delta_ur / m_config.speed;
-    res[2] = max_delta_p / (m_config.speed * m_config.speed);
-    res[3] = max_delta_nut / (std::max(m_config.nu, max_nut));
-
-    return res;
-}
-
-
-bool check_sim_finish(ModelConfig config, std::array<double, 4> residuals)
-{
-    bool uz = residuals[0] < config.u_tol;
-    bool ur = residuals[1] < config.u_tol;
-    bool p = residuals[2] < config.p_tol;
-    bool nut = residuals[3] < config.nut_tol;
-
-    std::cout << "uz " << residuals[0] << " is true " << uz << std::endl;
-    std::cout << "ur " << residuals[1] << " is true " << ur << std::endl;
-    std::cout << "p " << residuals[2] << " is true " << p << std::endl;
-    std::cout << "nut " << residuals[3] << " is true " << nut << std::endl;
-
-
-    return uz && ur && p && nut;
-}
-
-
-Grid::Grid(ModelConfig config) :
+Grid::Grid(const ModelConfig& config) :
     config_(config)
-{
-    double height = config.radius * 40;
+{}
+
+void Grid::init() {
+    double height = config_.radius * 40;
 
     int N_R_max = 200, N_R_min = 75;
     int N_theta_max = 200, N_theta_min =25;
 
-    int N_R_current  = N_R_min + config.density * (N_R_max - N_R_min);
-    int N_theta_current = N_theta_min + config.density * (N_theta_max - N_theta_min);
+    int N_R_current  = N_R_min + config_.density * (N_R_max - N_R_min);
+    int N_theta_current = N_theta_min + config_.density * (N_theta_max - N_theta_min);
 
     grid_.resize(N_R_current + 2);
     for (auto& row : grid_)
         row.resize(N_theta_current + 2);
 
-    auto res = GU::get_progression_parameters(config.speed, config.nu, config.radius, height, N_R_current);
+    auto res = GU::get_progression_parameters(config_.speed, config_.nu, config_.radius, height, N_R_current);
     double d = res.first, q = res.second;
 
     for (std::size_t i = 1; i < N_R_current + 1; ++i)
@@ -128,141 +41,39 @@ Grid::Grid(ModelConfig config) :
             double theta_last = GU::get_theta(N_theta_current, j - 1);
             double theta_current = GU::get_theta(N_theta_current, j);
 
-            double R_last = GU::get_radius(q, d, config.radius, i - 1);
-            double R_current = GU::get_radius(q, d, config.radius, i);
+            double R_last = GU::get_radius(q, d, config_.radius, i - 1);
+            double R_current = GU::get_radius(q, d, config_.radius, i);
 
-            grid_[i][j] = Cell(theta_current, theta_last, R_current, R_last, config.radius, config);
+            grid_[i][j] = Cell(theta_current, theta_last, R_current, R_last, config_.radius, config_);
 
         }
     }
 
     this->init_boundary_cond();
     this->init_flows();
-
     this->update_boundary_cells();
-
     this->update_sa_parameters();
-
-    RollingMaxError rolling_residuals;
-
-    CalculusResidual residual_calculator(config_);
-
-
-    for (std::size_t p = 1; p < 2000; ++p)
-    {
-    	std::cerr << p <<  "step " << std::endl;
-        for (std::size_t i = 1; i < grid_.size() - 1; ++i)
-        {
-            for (std::size_t j = 1; j < grid_[i].size() - 1; ++j)
-            {
-                grid_[i][j].fields.u_z_prev = grid_[i][j].fields.u_z_P;
-                grid_[i][j].fields.u_r_prev = grid_[i][j].fields.u_r_P;
-                grid_[i][j].fields.nut_prev = grid_[i][j].fields.nut_P;
-                grid_[i][j].fields.p_prev = grid_[i][j].fields.p_P;
-            }
-        }
-
-
-        this->step_speeds_z_update();
-        this->update_boundary_cells();
-
-        this->step_speeds_r_update();
-        this->update_boundary_cells();
-
-
-        this->step_flows_update();
-
-        this->update_boundary_cells();
-
-        this->step_pressure_update();
-
-    	this->update_sa_parameters();
-    	this->update_boundary_cells();
-
-    	this->step_sa_update();
-    	this->update_boundary_cells();
-    	this->update_sa_parameters();
-    	this->update_boundary_cells();
-
-        std::array<double, 4> residuals = residual_calculator.get_residuals(grid_);
-
-        std::array<double, 4> rolling_iter_res = rolling_residuals.add_and_get(residuals);
-
-        if (check_sim_finish(config_, rolling_iter_res))
-        {
-            std::cout << "FINISH" << std::endl;
-            std::cout << " iteration " << p << std::endl;
-            break;
-        }
-
-
-
-    }
-
-
-
-
 }
-
 
 std::pair<int, int> Grid::get_grid_dimensions()
 {
     return {h_g, w_g};
 }
 
-Grid::Cell::Cell(double theta_0_, double theta_1_, double R_0_, double R_1_, double R_s, ModelConfig config)
-    : theta_0(theta_0_), theta_1(theta_1_),
-      R_0(R_0_), R_1(R_1_),
-      geometry(R_1_, R_0_, theta_1_, theta_0_, R_s),
-      edge_geometry(geometry),
-      fields(config.speed, config.nu)
-{}
-
-Grid::Cell::Cell(double theta_0_, double theta_1_, double R_0_, double R_1_, double R_s, ModelConfig config, bool is_boundary_)
-    : Cell(theta_0_, theta_1_, R_0_, R_1_, R_s, config)
+void Grid::prepare_for_new_iter() 
 {
-    is_boundary = is_boundary_;
+    for (std::size_t i = 1; i < grid_.size() - 1; ++i)
+    {
+        for (std::size_t j = 1; j < grid_[i].size() - 1; ++j)
+        {
+            grid_[i][j].fields.u_z_prev = grid_[i][j].fields.u_z_P;
+            grid_[i][j].fields.u_r_prev = grid_[i][j].fields.u_r_P;
+            grid_[i][j].fields.nut_prev = grid_[i][j].fields.nut_P;
+            grid_[i][j].fields.p_prev = grid_[i][j].fields.p_P;
+        }
+    }
 }
 
-Grid::Cell::Cell(bool is_boundary_): is_boundary(is_boundary_)
-{
-}
-
-
-void Grid::Cell::update_SA_parameters(Cell E, Cell W, Cell N, Cell S, ModelConfig config)
-{
-
-
-    sa_params.xi_P = fields.nut_P / config.nu;
-    sa_params.f_v1_P = std::pow(sa_params.xi_P, 3) / (std::pow(sa_params.xi_P, 3) + std::pow(config.c_v_1, 3));
-    sa_params.f_v2_P = 1 - sa_params.xi_P / (1 + sa_params.xi_P * sa_params.f_v1_P);
-    sa_params.nu_t_P = fields.nut_P * sa_params.f_v1_P;
-    sa_params.nu_eff_P = config.nu + sa_params.nu_t_P;
-    sa_params.gamma_P = config.nu + fields.nut_P;
-
-    double du_zd_R =  (E.fields.u_z_P - W.fields.u_z_P)/(E.geometry.R_P - W.geometry.R_P);
-    double du_zd_theta = (N.fields.u_z_P - S.fields.u_z_P) /(N.geometry.theta_P - S.geometry.theta_P);
-
-
-    double du_zdr = std::sin(geometry.theta_P) * du_zd_R +
-        std::cos(geometry.theta_P)/geometry.R_P * du_zd_theta;
-
-
-    double du_rd_R =  (E.fields.u_r_P - W.fields.u_r_P)/(E.geometry.R_P - W.geometry.R_P);
-    double du_rd_theta = (N.fields.u_r_P - S.fields.u_r_P) /(N.geometry.theta_P - S.geometry.theta_P);
-
-    double du_r_d_theta = std::cos(geometry.theta_P) * du_rd_R  - std::sin(geometry.theta_P) / geometry.R_P * du_rd_theta;
-
-    sa_params.Omega_P = std::fabs(du_zdr - du_r_d_theta);
-
-	double S_bar = sa_params.Omega_P + fields.nut_P/(config.k*config.k*geometry.d_P*geometry.d_P) * sa_params.f_v2_P;
-	sa_params.S_tilda_P = std::max(S_bar, 0.03 * sa_params.Omega_P + 1e-12);
-
-    sa_params.r_sa_P = std::min(10., fields.nut_P/(config.k * config.k * (geometry.d_P * geometry.d_P) * sa_params.S_tilda_P));
-    sa_params.g_P = sa_params.r_sa_P + config.c_w_2 * (std::pow(sa_params.r_sa_P, 6) - sa_params.r_sa_P);
-    sa_params.f_w_P = sa_params.g_P * std::pow(((1 + std::pow(config.c_w_3, 6))/(std::pow(sa_params.g_P, 6) + std::pow(config.c_w_3, 6))), 1.0/6.0);
-
-}
 
 void Grid::init_boundary_cond()
 {
@@ -1055,4 +866,54 @@ void Grid::step_sa_update()
         for (std::size_t j = 1; j < grid_[i].size() - 1; ++j) {
         	grid_[i][j].fields.nut_P = std::max(x[pair_idx_to_uno(i, j, grid_[0].size() - 2)], 1e-12);
         }
+}
+
+Grid::Cell::Cell(double theta_0_, double theta_1_, double R_0_, double R_1_, double R_s, ModelConfig config)
+    : theta_0(theta_0_), theta_1(theta_1_),
+      R_0(R_0_), R_1(R_1_),
+      geometry(R_1_, R_0_, theta_1_, theta_0_, R_s),
+      edge_geometry(geometry),
+      fields(config.speed, config.nu) {}
+
+Grid::Cell::Cell(double theta_0_, double theta_1_, double R_0_, double R_1_, double R_s, ModelConfig config, bool is_boundary_)
+    : Cell(theta_0_, theta_1_, R_0_, R_1_, R_s, config)
+{
+    is_boundary = is_boundary_;
+}
+
+Grid::Cell::Cell(bool is_boundary_): is_boundary(is_boundary_) {}
+
+
+void Grid::Cell::update_SA_parameters(Cell E, Cell W, Cell N, Cell S, ModelConfig config)
+{
+
+
+    sa_params.xi_P = fields.nut_P / config.nu;
+    sa_params.f_v1_P = std::pow(sa_params.xi_P, 3) / (std::pow(sa_params.xi_P, 3) + std::pow(config.c_v_1, 3));
+    sa_params.f_v2_P = 1 - sa_params.xi_P / (1 + sa_params.xi_P * sa_params.f_v1_P);
+    sa_params.nu_t_P = fields.nut_P * sa_params.f_v1_P;
+    sa_params.nu_eff_P = config.nu + sa_params.nu_t_P;
+    sa_params.gamma_P = config.nu + fields.nut_P;
+
+    double du_zd_R =  (E.fields.u_z_P - W.fields.u_z_P)/(E.geometry.R_P - W.geometry.R_P);
+    double du_zd_theta = (N.fields.u_z_P - S.fields.u_z_P) /(N.geometry.theta_P - S.geometry.theta_P);
+
+
+    double du_zdr = std::sin(geometry.theta_P) * du_zd_R +
+        std::cos(geometry.theta_P)/geometry.R_P * du_zd_theta;
+
+
+    double du_rd_R =  (E.fields.u_r_P - W.fields.u_r_P)/(E.geometry.R_P - W.geometry.R_P);
+    double du_rd_theta = (N.fields.u_r_P - S.fields.u_r_P) /(N.geometry.theta_P - S.geometry.theta_P);
+
+    double du_r_d_theta = std::cos(geometry.theta_P) * du_rd_R  - std::sin(geometry.theta_P) / geometry.R_P * du_rd_theta;
+
+    sa_params.Omega_P = std::fabs(du_zdr - du_r_d_theta);
+
+	double S_bar = sa_params.Omega_P + fields.nut_P/(config.k*config.k*geometry.d_P*geometry.d_P) * sa_params.f_v2_P;
+	sa_params.S_tilda_P = std::max(S_bar, 0.03 * sa_params.Omega_P + 1e-12);
+
+    sa_params.r_sa_P = std::min(10., fields.nut_P/(config.k * config.k * (geometry.d_P * geometry.d_P) * sa_params.S_tilda_P));
+    sa_params.g_P = sa_params.r_sa_P + config.c_w_2 * (std::pow(sa_params.r_sa_P, 6) - sa_params.r_sa_P);
+    sa_params.f_w_P = sa_params.g_P * std::pow(((1 + std::pow(config.c_w_3, 6))/(std::pow(sa_params.g_P, 6) + std::pow(config.c_w_3, 6))), 1.0/6.0);
 }

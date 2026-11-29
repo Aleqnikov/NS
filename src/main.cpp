@@ -31,9 +31,5 @@ int main(int argc, char *argv[])
     Engine engine(model_config, output_file);
     double cd = engine.get_Cd();
     std::cout << "RESULT CDA " << cd<< std::endl;
-
-
-
-
     return 1;
 }

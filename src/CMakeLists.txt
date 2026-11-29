@@ -45,6 +45,8 @@ add_executable(NS ${SOURCES}
         engine/grid/grid.hpp
         engine/grid/utils.cpp
         engine/grid/utils.hpp
+        engine/simulation.hpp
+        engine/simulation.cpp
 
         engine/solver/iter_ls_solver.hpp
         engine/solver/ls_solver_interface.hpp
@@ -55,6 +57,9 @@ add_executable(NS ${SOURCES}
         engine/solver/util/parallel_for.hpp
         engine/solver/util/solver_constants.hpp
         engine/solver/util/util.hpp
+        engine/util/vtk_writer.hpp
+        engine/util/clock/execution_timer.hpp
+        engine/util/clock/execution_timer.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
