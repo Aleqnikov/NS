@@ -30,6 +30,9 @@ struct Fields
     double nut_P{};
     double u_z_prev = 0.0;
     double u_r_prev = 0.0;
+    double p_prev = 0.0;
+    double nut_prev = 0.0;
+
 };
 
 struct CellGeometry

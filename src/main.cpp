@@ -12,6 +12,7 @@ int main(int argc, char *argv[])
     double speed;
     double radius;
     double mesh_density;
+    int max_iterations;
 
     std::string output_file;
 
@@ -20,6 +21,7 @@ int main(int argc, char *argv[])
     app.add_option("-s,--speed", speed, "Speed of the incoming flow");
     app.add_option("-r,--radius", radius, "The radius of the sphere");
     app.add_option("-d,--density", mesh_density, "The density of the mesh around the sphere");
+    app.add_option("-i,--iterations", max_iterations, "The max iterations algorithm");
     app.add_option("-o,--output", output_file, "Output file");
 
     app.parse(argc, argv);
