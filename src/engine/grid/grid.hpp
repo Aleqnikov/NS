@@ -38,30 +38,31 @@ public:
 
 
     Grid(const ModelConfig& config);
-    void init_grid();
+    void init();
 
     // Проходит по всем ячейкам и обновляет параметры SA считаемые по формулам.
     void update_sa_parameters();
-    void init_flows();
-
+    
     void step_speeds_z_update();
 	void step_speeds_r_update();
     void step_flows_update();
     void step_pressure_update();
 	void step_sa_update();
-    
-
-
-    std::pair<int, int> get_grid_dimensions();
-
-    std::vector<std::vector<Cell>> grid_;
-
-private:
-    int h_g, w_g;
-
-    const ModelConfig& config_;
-
-
-    void init_boundary_cond();
     void update_boundary_cells();
+    void prepare_for_new_iter();
+    
+    
+    std::pair<int, int> get_grid_dimensions();
+    
+    std::vector<std::vector<Cell>> grid_;
+    
+    private:
+    int h_g, w_g;
+    
+    const ModelConfig& config_;
+    
+    
+    void init_boundary_cond();
+    void init_flows();
+
 };
