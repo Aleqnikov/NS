@@ -29,6 +29,8 @@ int main(int argc, char *argv[])
     ModelConfig model_config(speed, radius, mesh_density);
 
     Engine engine(model_config, output_file);
+    double cd = engine.get_Cd();
+    std::cout << "RESULT CDA " << cd<< std::endl;
 
 
 
