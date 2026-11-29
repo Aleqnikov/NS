@@ -37,12 +37,13 @@ public:
     };
 
 
-    Grid(ModelConfig config);
+    Grid(const ModelConfig& config);
+    void init_grid();
 
     // Проходит по всем ячейкам и обновляет параметры SA считаемые по формулам.
     void update_sa_parameters();
-
     void init_flows();
+
     void step_speeds_z_update();
 	void step_speeds_r_update();
     void step_flows_update();
@@ -56,24 +57,9 @@ public:
     std::vector<std::vector<Cell>> grid_;
 
 private:
-
-    class RollingMaxError {
-    public:
-        std::array<double, 4> add_and_get(std::array<double, 4> residuals);
-
-    private:
-        std::vector<double> errors_uz = {};
-        std::vector<double> errors_ur = {};
-        std::vector<double> errors_p = {};
-        std::vector<double> errors_nut = {};
-    };
-
-
-
-
     int h_g, w_g;
 
-    const ModelConfig config_;
+    const ModelConfig& config_;
 
 
     void init_boundary_cond();

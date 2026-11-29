@@ -14,52 +14,15 @@
 namespace GU = grid_utils;
 
 
-std::array<double, 4> Grid::RollingMaxError::add_and_get(std::array<double, 4> residuals)
-{
-    if (errors_uz.size() > 50)
-    {
-        errors_uz.erase(errors_uz.begin());
-        errors_ur.erase(errors_ur.begin());
-        errors_p.erase(errors_p.begin());
-        errors_nut.erase(errors_nut.begin());
-    }
-
-    errors_uz.push_back(residuals[0]);
-    errors_ur.push_back(residuals[1]);
-    errors_p.push_back(residuals[2]);
-    errors_nut.push_back(residuals[3]);
-
-    std::array<double, 4> res;
-    res[0] = *std::max_element(errors_uz.begin(), errors_uz.end());
-    res[1] = *std::max_element(errors_ur.begin(), errors_ur.end());
-    res[2] = *std::max_element(errors_p.begin(), errors_p.end());
-    res[3] = *std::max_element(errors_nut.begin(), errors_nut.end());
-
-    return res;
-}
 
 
 
 
 
-bool check_sim_finish(ModelConfig config, std::array<double, 4> residuals)
-{
-    bool uz = residuals[0] < config.u_tol;
-    bool ur = residuals[1] < config.u_tol;
-    bool p = residuals[2] < config.p_tol;
-    bool nut = residuals[3] < config.nut_tol;
-
-    std::cout << "uz " << residuals[0] << " is true " << uz << std::endl;
-    std::cout << "ur " << residuals[1] << " is true " << ur << std::endl;
-    std::cout << "p " << residuals[2] << " is true " << p << std::endl;
-    std::cout << "nut " << residuals[3] << " is true " << nut << std::endl;
 
 
-    return uz && ur && p && nut;
-}
 
-
-Grid::Grid(ModelConfig config) :
+Grid::Grid(const ModelConfig& config) :
     config_(config)
 {
     double height = config.radius * 40;

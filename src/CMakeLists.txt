@@ -45,6 +45,8 @@ add_executable(NS ${SOURCES}
         engine/grid/grid.hpp
         engine/grid/utils.cpp
         engine/grid/utils.hpp
+        engine/simulation.hpp
+        engine/simulation.cpp
 
         engine/solver/iter_ls_solver.hpp
         engine/solver/ls_solver_interface.hpp
