@@ -9,7 +9,7 @@
 namespace util {
 
 static void write_vtk(const std::string& file_name, const Grid& computation_grid_) {
-   std::ofstream fout(file_name);
+    std::ofstream fout(file_name);
 
     fout << "# vtk DataFile Version 3.0\n";
     fout << "sphere 2D semicircle\n";

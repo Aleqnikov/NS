@@ -4,19 +4,19 @@
 #include <cmath>
 #include <iostream>
 #include <iomanip>
-
+#include "util/vtk_writer.hpp"
 
 Simulation::Simulation(const ModelConfig& config) 
 : m_config(config), m_grid(m_config) 
 {
-
+    m_grid.init();
 }
 
 void Simulation::simulate() {
     RollingMaxError rolling_residuals;
     for (std::size_t p = 1; p < 2000; ++p)
     {
-    	std::cerr << p <<  "step " << std::endl;
+    	std::cerr << p <<  " step" << std::endl;
         m_grid.prepare_for_new_iter();
 
 
@@ -52,6 +52,40 @@ void Simulation::simulate() {
             break;
         }
     }
+}
+
+void Simulation::write_vtk(const std::string& file_name) {
+    util::write_vtk(file_name, m_grid);
+}
+
+double Simulation::get_Cd() 
+{
+    double F_p = 0;
+    for (std::size_t i = 1; i < m_grid.grid_[1].size() - 1; i++)
+    {
+        F_p += m_grid.grid_[1][i].fields.p_P * m_grid.grid_[1][i].edge_geometry.S_z_w;
+    }
+
+    F_p  =  -2.0 * M_PI * m_config.rho * F_p;
+
+    double F_tau = 0;
+    for (std::size_t i = 1; i < m_grid.grid_[1].size() - 1; i++)
+    {
+
+        double du_zdR =  m_grid.grid_[1][i].fields.u_z_P  / ( m_grid.grid_[1][i].geometry.R_P -  m_grid.grid_[1][i].geometry.R_w);
+
+        F_tau += du_zdR * m_grid.grid_[1][i].edge_geometry.A_w;
+    }
+
+    F_tau =  2.0 * M_PI * m_config.rho * m_config.nu * F_tau;
+
+
+    std::cout << " f_t " << F_tau << std::endl;
+        std::cout << "F_P " << F_p << std::endl;
+
+    double C_d = 2.0 * (F_p + F_tau) / (m_config.rho * m_config.speed * m_config.speed * M_PI * m_config.radius * m_config.radius);
+
+    return C_d;
 }
 
 

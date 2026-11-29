@@ -1,6 +1,6 @@
 #pragma once
 #include "../model_config.hpp"
-#include "grid/grid.hpp"
+#include "simulation.hpp"
 #include <vector>
 
 
@@ -20,11 +20,9 @@ public:
     Engine(ModelConfig config, std::string output_file);
     void run();
     ProgramOutput get_results();
-
-    double get_Cd();
-
+    double get_Cd() { return m_simulation.get_Cd(); };
 
 private:
-    ModelConfig config_;
-    Grid computation_grid_;
+    ModelConfig m_config;
+    Simulation m_simulation;
 };

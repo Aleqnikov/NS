@@ -6,8 +6,10 @@
 class Simulation {
 public:
     Simulation(const ModelConfig& config);
+    
     void simulate();
-    void write();
+    void write_vtk(const std::string& file_name);
+    double get_Cd();
 
 private:
     class RollingMaxError {
