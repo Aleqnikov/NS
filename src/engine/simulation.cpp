@@ -13,7 +13,45 @@ Simulation::Simulation(const ModelConfig& config)
 }
 
 void Simulation::simulate() {
-    
+    RollingMaxError rolling_residuals;
+    for (std::size_t p = 1; p < 2000; ++p)
+    {
+    	std::cerr << p <<  "step " << std::endl;
+        m_grid.prepare_for_new_iter();
+
+
+        m_grid.step_speeds_z_update();
+        m_grid.update_boundary_cells();
+
+        m_grid.step_speeds_r_update();
+        m_grid.update_boundary_cells();
+
+
+        m_grid.step_flows_update();
+
+        m_grid.update_boundary_cells();
+
+        m_grid.step_pressure_update();
+
+    	m_grid.update_sa_parameters();
+    	m_grid.update_boundary_cells();
+
+    	m_grid.step_sa_update();
+    	m_grid.update_boundary_cells();
+    	m_grid.update_sa_parameters();
+    	m_grid.update_boundary_cells();
+
+        std::array<double, 4> residuals = get_residuals(m_grid.grid_);
+
+        std::array<double, 4> rolling_iter_res = rolling_residuals.add_and_get(residuals);
+
+        if (check_sim_finish(m_config, rolling_iter_res))
+        {
+            std::cout << "FINISH" << std::endl;
+            std::cout << " iteration " << p << std::endl;
+            break;
+        }
+    }
 }
 
 
