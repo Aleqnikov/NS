@@ -9,17 +9,14 @@ struct Vector2D
     double x, y;
 };
 
-using PressureSpace = std::vector<Vector2D>;
-using VelocitySpace = std::vector<Vector2D>;
-using ProgramOutput = std::pair<PressureSpace, VelocitySpace>;
-
 
 class Engine
 {
 public:
-    Engine(ModelConfig config, std::string output_file);
+    Engine(ModelConfig config);
     void run();
-    ProgramOutput get_results();
+    void write_to_file(const std::string& output_file);
+    
     double get_Cd() { return m_simulation.get_Cd(); };
 
 private:

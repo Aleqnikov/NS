@@ -5,9 +5,12 @@
 #include <iostream>
 
 
-Engine::Engine(ModelConfig config, std::string output_file) : m_config(config), m_simulation(config)
-{
+Engine::Engine(ModelConfig config) : m_config(config), m_simulation(config) {}
+
+void Engine::run() {
     m_simulation.simulate();
-    m_simulation.write_vtk(output_file);
 }
 
+void Engine::write_to_file(const std::string& output_file) {
+    m_simulation.write_vtk(output_file);
+}
