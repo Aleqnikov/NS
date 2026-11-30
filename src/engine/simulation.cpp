@@ -53,8 +53,8 @@ void Simulation::simulate() {
         if (check_sim_finish(m_config, rolling_iter_res, m_debug_print))
         {
             timer.end();
-            std::cout << "FINISH. Calculation time: " << timer.diff() / 1000 << "s" << std::endl;
-            std::cout << " iteration " << p << std::endl;
+            std::cout << "FINISH. Calculation time: " << timer.diff() / 1000 << "s";
+            std::cout << "; iteration " << p << std::endl;
             break;
         }
     }
@@ -85,9 +85,8 @@ double Simulation::get_Cd()
 
     F_tau =  2.0 * M_PI * m_config.rho * m_config.nu * F_tau;
 
-
-    std::cout << " f_t " << F_tau << std::endl;
-        std::cout << "F_P " << F_p << std::endl;
+    if(m_debug_print)
+        std::cout << " f_t " << F_tau << std::endl << "F_P " << F_p << std::endl;
 
     double C_d = 2.0 * (F_p + F_tau) / (m_config.rho * m_config.speed * m_config.speed * M_PI * m_config.radius * m_config.radius);
 

@@ -31,7 +31,7 @@ int inverse_problem(int argc, char *argv[])
     return 1;
 }
 
-// ./NS -r 0.05 -m 0.09124 --rho 1.225 --nu 1.46e-5 -d 0.1
+// ./NS -r 0.05 -m 0.0890 --rho 1.225 --nu 1.46e-5 -d 0.1
 
 // ./NS -r 0.05 -m 0.3621 --rho 1.225 --nu 1.46e-5 -d 0.1
 
