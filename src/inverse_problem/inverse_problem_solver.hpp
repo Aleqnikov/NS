@@ -3,7 +3,7 @@
 
 class InverseProblemSolver {
 public:
-    InverseProblemSolver(double radius, double weight, double rho, double nu, double density);
+    InverseProblemSolver(double radius, double mass, double rho, double nu, double density);
 
     void solve();
 
@@ -13,7 +13,7 @@ private:
 
 
     const double m_r;
-    const double m_weight;
+    const double m_mass;
     const double m_rho;
     const double m_nu;
     //плотность секти
@@ -26,6 +26,7 @@ private:
     const double s_max_v = 110;
     const double s_g = 9.80665;
     const double s_error_tollerance = 0.001;
+    const int s_max_iter_count = 50;
     
     
 };
