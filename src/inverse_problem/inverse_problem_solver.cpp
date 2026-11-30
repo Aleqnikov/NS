@@ -10,6 +10,14 @@ InverseProblemSolver::InverseProblemSolver(double radius, double weight, double 
 }
 
 void InverseProblemSolver::solve() {
+    const double volume = (4.0 / 3.0) * M_PI * std::pow(m_r, 3);
+    const double W_eff  = (m_mass - m_rho * volume) * s_g;
+
+    if (W_eff <= 0.0) 
+        throw std::logic_error("Sphere does not sink: W_eff <= 0");
+    
+
+
     double error;
     double V;
     
@@ -29,6 +37,7 @@ void InverseProblemSolver::solve() {
                 r = V;
             }
         }
+        std::cout << "current error: " << error << "\n";
         i++;
     }
     std::cout << "DONE, final velocity: " << V << ", with error: " << error << "\n";
@@ -41,8 +50,6 @@ double InverseProblemSolver::substitute_to_second_newton(double V)
     double volume = 4.0/3.0 * M_PI * std::pow(m_r, 3);
     double F_A = (m_rho * volume * s_g);
     double mg = m_mass * s_g;
-    if(F_A >= mg)
-        throw std::logic_error("Sphere does not sink!");
     {
         double Re = m_rho * V * 2 * m_r / m_nu;
         std::cout << "Re: " << Re << "; Velocity: " << V << "\n";

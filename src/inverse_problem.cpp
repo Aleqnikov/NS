@@ -18,8 +18,8 @@ int inverse_problem(int argc, char *argv[])
 
     app.add_option("-r,--radius", radius, "The radius of the sphere");
     app.add_option("-m,--mass", mass, "The mass of the sphere");
-    app.add_option("-rho,--rho", rho, "The  density of the environment");
-    app.add_option("-nu,--nu", nu, "The molecular viscosity of the environment");
+    app.add_option("--rho", rho, "The  density of the environment");
+    app.add_option("--nu", nu, "The molecular viscosity of the environment");
     app.add_option("-d,--density", mesh_density, "The density of the mesh around the sphere");
 
     app.parse(argc, argv);
@@ -30,3 +30,11 @@ int inverse_problem(int argc, char *argv[])
     
     return 1;
 }
+
+// ./NS -r 0.05 -m 0.09124 --rho 1.225 --nu 1.46e-5 -d 0.1
+
+// ./NS -r 0.05 -m 0.3621 --rho 1.225 --nu 1.46e-5 -d 0.1
+
+// ./NS -r 0.05 -m 0.3548 --rho 1.225 --nu 1.46e-5 -d 0.1
+
+// ./NS -r 0.05 -m 0.000631 --rho 1.225 --nu 1.46e-5 -d 0.1

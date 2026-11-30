@@ -20,7 +20,8 @@ void Simulation::simulate() {
     RollingMaxError rolling_residuals;
     for (std::size_t p = 1; p < 2000; ++p)
     {
-    	std::cerr << p <<  " step" << std::endl;
+        if(m_debug_print)
+    	    std::cerr << p <<  " step" << std::endl;
         m_grid.prepare_for_new_iter();
 
 
