@@ -13,7 +13,7 @@ struct Vector2D
 class Engine
 {
 public:
-    Engine(ModelConfig config);
+    Engine(const ModelConfig& config, bool debug_print);
     void run();
     void write_to_file(const std::string& output_file);
     

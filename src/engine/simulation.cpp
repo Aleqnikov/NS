@@ -7,8 +7,8 @@
 #include "util/vtk_writer.hpp"
 #include "util/clock/execution_timer.hpp"
 
-Simulation::Simulation(const ModelConfig& config) 
-: m_config(config), m_grid(m_config) 
+Simulation::Simulation(const ModelConfig& config, bool debug_print) 
+: m_config(config), m_grid(m_config), m_debug_print(debug_print)
 {
     m_grid.init();
 }
@@ -49,7 +49,7 @@ void Simulation::simulate() {
 
         std::array<double, 4> rolling_iter_res = rolling_residuals.add_and_get(residuals);
 
-        if (check_sim_finish(m_config, rolling_iter_res))
+        if (check_sim_finish(m_config, rolling_iter_res, m_debug_print))
         {
             timer.end();
             std::cout << "FINISH. Calculation time: " << timer.diff() / 1000 << "s" << std::endl;
@@ -127,18 +127,19 @@ std::array<double, 4> Simulation::get_residuals(std::vector<std::vector<Grid::Ce
 }
 
 
-bool Simulation::check_sim_finish(ModelConfig config, std::array<double, 4> residuals)
+bool Simulation::check_sim_finish(ModelConfig config, std::array<double, 4> residuals, bool print)
 {
     bool uz = residuals[0] < config.u_tol;
     bool ur = residuals[1] < config.u_tol;
     bool p = residuals[2] < config.p_tol;
     bool nut = residuals[3] < config.nut_tol;
 
-    std::cout << "uz " << residuals[0] << " is true " << uz << std::endl;
-    std::cout << "ur " << residuals[1] << " is true " << ur << std::endl;
-    std::cout << "p " << residuals[2] << " is true " << p << std::endl;
-    std::cout << "nut " << residuals[3] << " is true " << nut << std::endl;
-
+    if(print) {
+        std::cout << "uz " << residuals[0] << " is true " << uz << std::endl;
+        std::cout << "ur " << residuals[1] << " is true " << ur << std::endl;
+        std::cout << "p " << residuals[2] << " is true " << p << std::endl;
+        std::cout << "nut " << residuals[3] << " is true " << nut << std::endl;
+    }
 
     return uz && ur && p && nut;
 }

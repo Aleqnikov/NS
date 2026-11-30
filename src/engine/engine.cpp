@@ -5,7 +5,7 @@
 #include <iostream>
 
 
-Engine::Engine(ModelConfig config) : m_config(config), m_simulation(config) {}
+Engine::Engine(const ModelConfig& config, bool debug_print) : m_config(config), m_simulation(config, debug_print) {}
 
 void Engine::run() {
     m_simulation.simulate();
