@@ -36,4 +36,7 @@ struct ModelConfig
 
     ModelConfig(double speed, double radius, double density) :
     speed{speed}, radius{radius}, density{density} {};
+
+    ModelConfig(double speed, double radius, double rho, double nu, double density) :
+    speed{speed}, radius{radius}, rho(rho), nu(nu), nut(3 * nu), density{density} {};
 };

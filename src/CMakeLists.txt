@@ -34,6 +34,8 @@ list(REMOVE_DUPLICATES INCLUDE_DIRS)
 
 add_executable(NS ${SOURCES}
         main.cpp
+        inverse_problem.cpp
+        test_CFD.cpp
 
         engine/engine.cpp
         engine/engine.hpp
@@ -60,6 +62,9 @@ add_executable(NS ${SOURCES}
         engine/util/vtk_writer.hpp
         engine/util/clock/execution_timer.hpp
         engine/util/clock/execution_timer.cpp
+        inverse_problem/inverse_problem_solver.hpp
+        inverse_problem/inverse_problem_solver.cpp
+        defs.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

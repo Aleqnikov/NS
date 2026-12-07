@@ -5,7 +5,7 @@
 
 class Simulation {
 public:
-    Simulation(const ModelConfig& config);
+    Simulation(const ModelConfig& config, bool debug_print);
     
     void simulate();
     void write_vtk(const std::string& file_name);
@@ -25,9 +25,10 @@ private:
 
     // u_z, u_r, p, nut
     std::array<double, 4> get_residuals(std::vector<std::vector<Grid::Cell>> calculated_grid);
-    bool check_sim_finish(ModelConfig config, std::array<double, 4> residuals);
+    bool check_sim_finish(ModelConfig config, std::array<double, 4> residuals, bool print);
 
 
     Grid m_grid;
     const ModelConfig m_config;
+    bool m_debug_print;
 };
