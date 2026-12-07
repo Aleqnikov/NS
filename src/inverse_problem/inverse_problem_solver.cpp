@@ -14,36 +14,34 @@ void InverseProblemSolver::solve() {
     const double W_eff  = (m_mass - m_rho * volume) * s_g;
 
     if (W_eff <= 0.0) 
-        throw std::logic_error("Sphere does not sink: W_eff <= 0");
+        throw std::logic_error("Sphere does not sink: Archimedes' force is greater then mg");
     
-
-
     double error;
-    double V;
+    double speed;
     
     double l = s_min_V;
     double r = s_max_v;
     int i = 1;
     while(i < s_max_iter_count) {
         std::cout << "iter " << i << std::endl;
-        V = (r + l) / 2;
-        error = substitute_to_second_newton(V);
+        speed = (r + l) / 2;
+        error = substitute_to_second_newton(speed);
         if(std::fabs(error) < s_error_tollerance) {
             break;
         }else {
             if(error > 0) {
-                l = V;
+                l = speed;
             }else {
-                r = V;
+                r = speed;
             }
         }
         std::cout << "current error: " << error << "\n";
         i++;
     }
-    std::cout << "DONE, final velocity: " << V << ", with error: " << error << "\n";
+    std::cout << "DONE, final velocity: " << speed << ", with error: " << error << "\n";
 }
 
-double InverseProblemSolver::substitute_to_second_newton(double V) 
+double InverseProblemSolver::substitute_to_second_newton(double speed) 
 {
     //площадь мидея
     double S_m = M_PI * std::pow(m_r, 2);
@@ -51,11 +49,11 @@ double InverseProblemSolver::substitute_to_second_newton(double V)
     double F_A = (m_rho * volume * s_g);
     double mg = m_mass * s_g;
     {
-        double Re = m_rho * V * 2 * m_r / m_nu;
-        std::cout << "Re: " << Re << "; Velocity: " << V << "\n";
+        double Re = m_rho * speed * 2 * m_r / m_nu;
+        std::cout << "Re: " << Re << "; Velocity: " << speed << "\n";
     }
-    double C_d = solve_for_Cd(V);
-    return mg - F_A - (0.5 * C_d * m_rho * S_m * std::pow(V, 2));
+    double C_d = solve_for_Cd(speed);
+    return mg - F_A - (0.5 * C_d * m_rho * S_m * std::pow(speed, 2));
 }
 
 double InverseProblemSolver::solve_for_Cd(double V) 
