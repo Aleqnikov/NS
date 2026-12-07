@@ -60,7 +60,7 @@ double InverseProblemSolver::substitute_to_second_newton(double V)
 
 double InverseProblemSolver::solve_for_Cd(double V) 
 {
-    ModelConfig config(V, m_r, m_density);
+    ModelConfig config(V, m_r, m_rho, m_nu, m_density);
     Engine engine(config, false);
     engine.run();
     return engine.get_Cd();
